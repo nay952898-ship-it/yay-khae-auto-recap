@@ -22,11 +22,15 @@ jobs:
       - name: Install and Build Web
         run: |
           npm install --legacy-peer-deps
+          npm install -D @capacitor/assets --legacy-peer-deps
           npm run build
-      - name: Add and Sync Capacitor Android
+      - name: Add Android Platform and Generate App Icons
         run: |
           if [ ! -d "android" ]; then
             npx cap add android
+          fi
+          if [ -f "assets/logo.png" ]; then
+            npx capacitor-assets generate --android --iconBackgroundColor '#0B0F19'
           fi
           npx cap sync android
       - name: Build Debug APK
