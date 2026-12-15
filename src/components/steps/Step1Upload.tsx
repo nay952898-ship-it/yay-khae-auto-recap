@@ -56,8 +56,7 @@ export function Step1Upload({ videoAsset, onVideoReady, onNext }: Step1UploadPro
       const vw = probe.videoWidth || 720;
       const vh = probe.videoHeight || 1280;
       const dur = probe.duration || 0;
-      const isOversized =
-        file.size > MAX_FILE_SIZE_BYTES || Math.max(vw, vh) > 1080;
+  const isOversized = false;
 
       if (isOversized) {
         setStatusNote(

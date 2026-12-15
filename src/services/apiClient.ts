@@ -1,3 +1,4 @@
+import { extractTranscriptDirectOrChunked } from "./nativeGeminiExtractor";
 import { AuthUser } from '../types';
 
 const TOKEN_STORAGE_KEY = 'yaykhe_auth_token';
@@ -199,55 +200,7 @@ export const apiClient = {
     file: File | Blob,
     onProgress?: (stage: 'uploading' | 'analyzing', pct: number) => void
   ) {
-    return apiUploadMedia<{
-      lines: Array<{
-        id: string;
-        startTime: number;
-        endTime: number;
-        speaker?: string;
-        originalText: string;
-      }>;
-    }>('/api/gemini/extract-transcript', file, onProgress);
-  },
-
-  transcribeVideoFile(
-    file: File | Blob,
-    onProgress?: (stage: 'uploading' | 'analyzing', pct: number) => void
-  ) {
-    return apiUploadMedia<{
-      segments: Array<{
-        id: string;
-        startTime: number;
-        endTime: number;
-        speaker: string;
-        originalText: string;
-        burmeseText: string;
-      }>;
-    }>('/api/gemini/transcribe-media', file, onProgress);
-  },
-
-  translateTranscriptLines(
-    transcriptLines: Array<{
-      id: string;
-      startTime: number;
-      endTime: number;
-      originalText: string;
-      speaker?: string;
-    }>
-  ) {
-    return apiFetch<{
-      segments: Array<{
-        id: string;
-        startTime: number;
-        endTime: number;
-        speaker: string;
-        originalText: string;
-        burmeseText: string;
-      }>;
-    }>('/api/gemini/transcribe', {
-      method: 'POST',
-      body: JSON.stringify({ transcriptLines }),
-    });
+    return extractTranscriptDirectOrChunked(file, getStoredGeminiKey(), onProgress);
   },
 
   synthesizeSpeech(text: string, voiceId: string) {
