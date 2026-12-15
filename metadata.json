@@ -1,0 +1,6 @@
+{
+  "name": "ရေခဲ Auto-Recap",
+  "description": "မြန်မာဘာသာဖြင့် ဗီဒီယို ဒိုင်ယာလော့ခ် တိုက်ရိုက် ဘာသာပြန် အသံသွင်းစတူဒီယို",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
