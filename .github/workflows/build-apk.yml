@@ -1,10 +1,8 @@
 name: Build Android APK
-
 on:
   push:
     branches: [ main ]
   workflow_dispatch:
-
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -24,20 +22,19 @@ jobs:
           npm install --legacy-peer-deps
           npm install -D @capacitor/assets --legacy-peer-deps
           npm run build
-      - name: Add Android Platform and Generate App Icons
+      - name: Add Android Platform, Icons, and Native FFmpeg Bridge
         run: |
-          if [ ! -d "android" ]; then
-            npx cap add android
-          fi
-          if [ -f "assets/logo.png" ]; then
-            npx capacitor-assets generate --android --iconBackgroundColor '#0B0F19'
-          fi
+          [ ! -d "android" ] && npx cap add android
+          [ -f "assets/logo.png" ] && npx capacitor-assets generate --android --iconBackgroundColor '#0B0F19'
           npx cap sync android
+          grep -q "ffmpeg-kit" android/app/build.gradle || sed -i '/dependencies {/a \    implementation "com.moizhassan.ffmpeg:ffmpeg-kit-16kb:6.1.1"' android/app/build.gradle
+          PKG_DIR=$(find android/app/src/main/java -name "MainActivity.java" -exec dirname {} \;)
+          PKG_NAME=$(grep "^package " "$PKG_DIR/MainActivity.java" | sed 's/package //;s/;//')
+          sed "s/package com.yaykhae.autorecap;/package $PKG_NAME;/" android-native/NativeFFmpegPlugin.java > "$PKG_DIR/NativeFFmpegPlugin.java"
+          grep -q "NativeFFmpegPlugin" "$PKG_DIR/MainActivity.java" || sed -i 's/public class MainActivity extends BridgeActivity {/public class MainActivity extends BridgeActivity {\n    @Override\n    public void onCreate(android.os.Bundle savedInstanceState) {\n        registerPlugin(NativeFFmpegPlugin.class);\n        super.onCreate(savedInstanceState);\n    }/' "$PKG_DIR/MainActivity.java"
       - name: Build Debug APK
         run: |
-          cd android
-          chmod +x gradlew
-          ./gradlew assembleDebug
+          cd android && chmod +x gradlew && ./gradlew assembleDebug
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
